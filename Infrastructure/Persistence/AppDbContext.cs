@@ -25,6 +25,18 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(AppDbContext).Assembly
+        );
+
+        SeedData(modelBuilder);
+    }
+
+/*
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
         ConfigureTransporte(modelBuilder);
         ConfigureLinha(modelBuilder);
         ConfigureEscala(modelBuilder);
@@ -32,120 +44,7 @@ public class AppDbContext : DbContext
 
         SeedData(modelBuilder);
     }
-
-    private static void ConfigureTransporte(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Transporte>(entity =>
-        {
-            entity.Property(e => e.Id)
-                  .ValueGeneratedOnAdd();
-
-            entity.HasIndex(e => e.Placa)
-                  .IsUnique();
-
-            entity.Property(e => e.Placa)
-                  .IsRequired()
-                  .HasMaxLength(10);
-
-            entity.Property(e => e.MarcaModelo)
-                  .IsRequired()
-                  .HasMaxLength(100);
-
-            entity.Property(e => e.Identificacao)
-                  .IsRequired()
-                  .HasMaxLength(100);
-
-            entity.HasOne(e => e.TipoTransporte)
-                  .WithMany(t => t.Transportes)
-                  .HasForeignKey(e => e.TipoTransporteId);
-
-            entity.HasOne(e => e.CorPredominante)
-                  .WithMany(c => c.Transportes)
-                  .HasForeignKey(e => e.CorPredominanteId);
-        });
-    }
-
-    private static void ConfigureMunicipio(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Uf>(entity =>
-        {
-            entity.Property(e => e.Id)
-                  .ValueGeneratedOnAdd();
-
-            entity.HasIndex(e => e.Sigla)
-                  .IsUnique();
-
-            entity.Property(e => e.Nome)
-                  .IsRequired()
-                  .HasMaxLength(50);
-
-            entity.Property(e => e.Sigla)
-                  .IsRequired()
-                  .HasMaxLength(2);
-        });
-
-        modelBuilder.Entity<Municipio>(entity =>
-        {
-            entity.Property(e => e.Id)
-                  .ValueGeneratedOnAdd();
-
-            entity.HasIndex(e => new { e.Nome, e.UfId })
-                  .IsUnique();
-
-            entity.Property(e => e.Nome)
-                  .IsRequired()
-                  .HasMaxLength(100);
-
-            entity.HasOne(e => e.Uf)
-                  .WithMany(u => u.Municipios)
-                  .HasForeignKey(e => e.UfId);
-        });
-    }
-
-    private static void ConfigureLinha(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Linha>(entity =>
-        {
-            entity.Property(e => e.Id)
-                  .ValueGeneratedOnAdd();
-
-            entity.Property(e => e.Nome)
-                  .IsRequired()
-                  .HasMaxLength(150);
-
-            entity.HasOne(e => e.MunicipioOrigem)
-                  .WithMany()
-                  .HasForeignKey(e => e.MunicipioOrigemId)
-                  .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasOne(e => e.MunicipioDestino)
-                  .WithMany()
-                  .HasForeignKey(e => e.MunicipioDestinoId)
-                  .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasIndex(e => new { e.MunicipioOrigemId, e.MunicipioDestinoId });
-        });
-    }
-
-    private static void ConfigureEscala(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Escala>(entity =>
-        {
-            entity.Property(e => e.Id)
-                  .ValueGeneratedOnAdd();
-
-            entity.HasOne(e => e.Linha)
-                  .WithMany()
-                  .HasForeignKey(e => e.LinhaId);
-
-            entity.HasOne(e => e.Motorista)
-                  .WithMany(m => m.Escalas)
-                  .HasForeignKey(e => e.MotoristaId);
-
-            entity.HasIndex(e => new { e.LinhaId, e.DataEscala, e.HoraSaida })
-                  .IsUnique();
-        });
-    }
+*/
 
     private static void SeedData(ModelBuilder modelBuilder)
     {

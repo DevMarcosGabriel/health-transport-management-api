@@ -22,6 +22,36 @@ namespace health_transport_management.api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.AgendamentoTransporte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("DataAgendamento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EscalaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SolicitacaoTransporteId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EscalaId");
+
+                    b.HasIndex("SolicitacaoTransporteId", "Ativo")
+                        .IsUnique();
+
+                    b.ToTable("AgendamentoTransporte");
+                });
+
             modelBuilder.Entity("health_transport_management.api.Domain.Entities.CorPredominante", b =>
                 {
                     b.Property<int>("Id")
@@ -221,6 +251,116 @@ namespace health_transport_management.api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.Paciente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CNS")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("DataNascimento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PessoaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PessoaId")
+                        .IsUnique();
+
+                    b.ToTable("Paciente");
+                });
+
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.Pessoa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("DocumentoPrincipal")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("MunicipioId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("TipoPessoa")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentoPrincipal")
+                        .IsUnique();
+
+                    b.HasIndex("MunicipioId");
+
+                    b.ToTable("Pessoa");
+                });
+
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.SolicitacaoTransporte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataAtendimento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataRetorno")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataSolicitacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("NecessitaAcompanhante")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnidadeDestinoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnidadeOrigemId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnidadeDestinoId");
+
+                    b.HasIndex("UnidadeOrigemId");
+
+                    b.HasIndex("PacienteId", "DataAtendimento", "UnidadeDestinoId");
+
+                    b.ToTable("SolicitacaoTransporte");
+                });
+
             modelBuilder.Entity("health_transport_management.api.Domain.Entities.TipoTransporte", b =>
                 {
                     b.Property<int>("Id")
@@ -343,6 +483,25 @@ namespace health_transport_management.api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.AgendamentoTransporte", b =>
+                {
+                    b.HasOne("health_transport_management.api.Domain.Entities.Escala", "Escala")
+                        .WithMany()
+                        .HasForeignKey("EscalaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("health_transport_management.api.Domain.Entities.SolicitacaoTransporte", "SolicitacaoTransporte")
+                        .WithMany()
+                        .HasForeignKey("SolicitacaoTransporteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Escala");
+
+                    b.Navigation("SolicitacaoTransporte");
+                });
+
             modelBuilder.Entity("health_transport_management.api.Domain.Entities.Escala", b =>
                 {
                     b.HasOne("health_transport_management.api.Domain.Entities.Linha", "Linha")
@@ -392,6 +551,55 @@ namespace health_transport_management.api.Migrations
                     b.Navigation("Uf");
                 });
 
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.Paciente", b =>
+                {
+                    b.HasOne("health_transport_management.api.Domain.Entities.Pessoa", "Pessoa")
+                        .WithOne("Paciente")
+                        .HasForeignKey("health_transport_management.api.Domain.Entities.Paciente", "PessoaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pessoa");
+                });
+
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.Pessoa", b =>
+                {
+                    b.HasOne("health_transport_management.api.Domain.Entities.Municipio", "Municipio")
+                        .WithMany()
+                        .HasForeignKey("MunicipioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Municipio");
+                });
+
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.SolicitacaoTransporte", b =>
+                {
+                    b.HasOne("health_transport_management.api.Domain.Entities.Paciente", "Paciente")
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("health_transport_management.api.Domain.Entities.Pessoa", "UnidadeDestino")
+                        .WithMany()
+                        .HasForeignKey("UnidadeDestinoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("health_transport_management.api.Domain.Entities.Pessoa", "UnidadeOrigem")
+                        .WithMany()
+                        .HasForeignKey("UnidadeOrigemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Paciente");
+
+                    b.Navigation("UnidadeDestino");
+
+                    b.Navigation("UnidadeOrigem");
+                });
+
             modelBuilder.Entity("health_transport_management.api.Domain.Entities.Transporte", b =>
                 {
                     b.HasOne("health_transport_management.api.Domain.Entities.CorPredominante", "CorPredominante")
@@ -419,6 +627,11 @@ namespace health_transport_management.api.Migrations
             modelBuilder.Entity("health_transport_management.api.Domain.Entities.Motorista", b =>
                 {
                     b.Navigation("Escalas");
+                });
+
+            modelBuilder.Entity("health_transport_management.api.Domain.Entities.Pessoa", b =>
+                {
+                    b.Navigation("Paciente");
                 });
 
             modelBuilder.Entity("health_transport_management.api.Domain.Entities.TipoTransporte", b =>
