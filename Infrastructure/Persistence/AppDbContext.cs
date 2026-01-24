@@ -20,6 +20,11 @@ public class AppDbContext : DbContext
 
     public DbSet<Motorista> Motoristas => Set<Motorista>();
     public DbSet<Escala> Escalas => Set<Escala>();
+    public DbSet<Pessoa> Pessoas => Set<Pessoa>();
+    public DbSet<Paciente> Pacientes => Set<Paciente>();
+    public DbSet<SolicitacaoTransporte> SolicitacoesTransporte => Set<SolicitacaoTransporte>();
+    public DbSet<AgendamentoTransporte> AgendamentosTransporte => Set<AgendamentoTransporte>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
